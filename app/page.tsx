@@ -1,24 +1,18 @@
 import Link from "next/link";
-import { ArrowRight, LogOut } from "lucide-react";
-import { SignOutButton } from "@clerk/nextjs";
+import { ArrowRight } from "lucide-react";
 import { auth } from "@clerk/nextjs/server";
+import { redirect } from "next/navigation";
 
 export default async function Home() {
   const { userId } = await auth();
 
+  if (userId) {
+    redirect("/chat");
+  }
+
   return (
     <div className="relative min-h-screen overflow-hidden bg-background">
       <section className="relative flex flex-col items-center justify-center pt-32 pb-20 px-6 md:pt-48 md:pb-32 lg:px-12">
-        {userId && (
-          <div className="absolute top-6 right-6">
-            <SignOutButton>
-              <button className="flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground cursor-pointer">
-                <LogOut size={16} />
-                Logout
-              </button>
-            </SignOutButton>
-          </div>
-        )}
         <div className="container relative mx-auto max-w-5xl text-center">
           <h1 className="mt-8 text-5xl font-extrabold tracking-tight md:text-7xl lg:text-8xl animate-in fade-in slide-in-from-bottom-8 duration-1000">
             Communicate <span className="text-blue-600">effortlessly</span> in

@@ -1,13 +1,21 @@
 "use client";
 
-import { useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useUser } from "@clerk/nextjs";
-import { Users, Circle } from "lucide-react";
+import { Users, Circle, MessageSquare } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Id } from "@/convex/_generated/dataModel";
 
 export default function Browse() {
   const { user: clerkUser, isLoaded } = useUser();
   const allUsers = useQuery(api.users.getAll);
+  const currentUser = useQuery(
+    api.users.getByClerkId,
+    clerkUser?.id ? { clerkId: clerkUser.id } : "skip",
+  );
+  const createConversation = useMutation(api.conversations.getOrCreate);
+  const router = useRouter();
 
   if (!isLoaded || allUsers === undefined) {
     return (
@@ -21,6 +29,15 @@ export default function Browse() {
   }
 
   const otherUsers = allUsers.filter((u) => u.clerkId !== clerkUser?.id);
+
+  const handleChat = async (otherUserId: Id<"users">) => {
+    if (!currentUser) return;
+    const conversationId = await createConversation({
+      participantA: currentUser._id,
+      participantB: otherUserId,
+    });
+    router.push(`/chat?id=${conversationId}`);
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -72,15 +89,25 @@ export default function Browse() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-1.5 text-xs font-medium">
-                  <Circle
-                    size={8}
-                    fill="currentColor"
-                    className={
-                      user.isOnline ? "text-emerald-500" : "text-zinc-400"
-                    }
-                  />
-                  {user.isOnline ? "Online" : "Offline"}
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-1.5 text-xs font-medium">
+                    <Circle
+                      size={8}
+                      fill="currentColor"
+                      className={
+                        user.isOnline ? "text-emerald-500" : "text-zinc-400"
+                      }
+                    />
+                    {user.isOnline ? "Online" : "Offline"}
+                  </div>
+
+                  <button
+                    onClick={() => handleChat(user._id)}
+                    className="flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-xs font-medium text-background transition-opacity hover:opacity-80 cursor-pointer"
+                  >
+                    <MessageSquare size={14} />
+                    Chat
+                  </button>
                 </div>
               </div>
             ))}

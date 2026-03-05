@@ -9,6 +9,8 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as conversations from "../conversations.js";
+import type * as message from "../message.js";
 import type * as users from "../users.js";
 
 import type {
@@ -19,6 +21,8 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  conversations: typeof conversations;
+  message: typeof message;
   users: typeof users;
 }>;
 
