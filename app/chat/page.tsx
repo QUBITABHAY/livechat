@@ -7,6 +7,7 @@ import { useMutation, useQuery } from "convex/react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useState, Suspense } from "react";
 import { Send, MessageSquarePlus, ArrowLeft, SmilePlus } from "lucide-react";
+import Image from "next/image";
 import Sidebar from "@/components/Sidebar";
 
 export default function ChatPage() {
@@ -143,9 +144,11 @@ function ChatContent() {
               </button>
 
               {activeConv?.otherUser?.image ? (
-                <img
+                <Image
                   src={activeConv.otherUser.image}
                   alt={activeConv.otherUser.name}
+                  width={36}
+                  height={36}
                   className="h-9 w-9 rounded-full object-cover"
                 />
               ) : (

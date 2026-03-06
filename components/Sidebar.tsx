@@ -5,6 +5,7 @@ import { api } from "@/convex/_generated/api";
 import { useUser } from "@clerk/nextjs";
 import { useRouter, useSearchParams } from "next/navigation";
 import { MessageSquare, Users, LogOut, Plus } from "lucide-react";
+import Image from "next/image";
 import { SignOutButton } from "@clerk/nextjs";
 
 interface SidebarProps {
@@ -48,9 +49,11 @@ export default function Sidebar({ onSelectConversation }: SidebarProps) {
       {currentUser && (
         <div className="flex items-center gap-3 border-b border-border px-4 py-3">
           {currentUser.image ? (
-            <img
+            <Image
               src={currentUser.image}
               alt={currentUser.name}
+              width={36}
+              height={36}
               className="h-9 w-9 rounded-full object-cover"
             />
           ) : (
@@ -104,9 +107,11 @@ export default function Sidebar({ onSelectConversation }: SidebarProps) {
                   }`}
                 >
                   {conv.otherUser?.image ? (
-                    <img
+                    <Image
                       src={conv.otherUser.image}
                       alt={conv.otherUser.name}
+                      width={40}
+                      height={40}
                       className="h-10 w-10 rounded-full object-cover"
                     />
                   ) : (
