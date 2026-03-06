@@ -7,7 +7,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { MessageSquare, Users, LogOut, Plus } from "lucide-react";
 import { SignOutButton } from "@clerk/nextjs";
 
-export default function Sidebar() {
+interface SidebarProps {
+  onSelectConversation?: () => void;
+}
+
+export default function Sidebar({ onSelectConversation }: SidebarProps) {
   const { user: clerkUser } = useUser();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -24,8 +28,8 @@ export default function Sidebar() {
   );
 
   return (
-    <div className="flex h-screen w-80 flex-col border-r border-border bg-card">
-      <div className="flex items-center justify-between border-b border-border p-4">
+    <div className="flex h-full w-full flex-col bg-card">
+      <div className="flex items-center justify-between border-b border-border px-4 py-3">
         <div className="flex items-center gap-2">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-foreground text-background">
             <MessageSquare size={18} />
@@ -70,14 +74,16 @@ export default function Sidebar() {
           </div>
         ) : conversations.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
-            <Users size={32} className="mb-3 text-muted-foreground" />
-            <p className="text-sm font-medium">No conversations yet</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Browse users to start chatting
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted mb-4">
+              <Users size={28} className="text-muted-foreground" />
+            </div>
+            <p className="text-sm font-semibold">No conversations yet</p>
+            <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed max-w-[200px]">
+              Start a new conversation by browsing users on the platform.
             </p>
             <button
               onClick={() => router.push("/browse")}
-              className="mt-4 rounded-full bg-foreground px-4 py-2 text-xs font-medium text-background hover:opacity-80 cursor-pointer"
+              className="mt-5 rounded-full bg-foreground px-5 py-2.5 text-xs font-medium text-background hover:opacity-80 cursor-pointer transition-opacity"
             >
               Browse Users
             </button>
@@ -89,7 +95,10 @@ export default function Sidebar() {
               return (
                 <button
                   key={conv._id}
-                  onClick={() => router.push(`/chat?id=${conv._id}`)}
+                  onClick={() => {
+                    router.push(`/chat?id=${conv._id}`);
+                    onSelectConversation?.();
+                  }}
                   className={`flex items-center gap-3 px-4 py-3 text-left transition-colors cursor-pointer ${
                     isActive ? "bg-muted" : "hover:bg-muted/50"
                   }`}

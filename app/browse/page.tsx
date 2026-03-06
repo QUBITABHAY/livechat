@@ -3,7 +3,7 @@
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useUser } from "@clerk/nextjs";
-import { Users, Circle, MessageSquare } from "lucide-react";
+import { Users, Circle, MessageSquare, ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Id } from "@/convex/_generated/dataModel";
 
@@ -41,9 +41,16 @@ export default function Browse() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="container mx-auto max-w-2xl px-6 py-16">
+      <div className="container mx-auto max-w-2xl px-4 py-8 md:px-6 md:py-16">
         <div className="mb-8 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-foreground text-background">
+          <button
+            onClick={() => router.push("/chat")}
+            className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-muted transition-colors cursor-pointer shrink-0"
+            title="Back to chats"
+          >
+            <ArrowLeft size={20} />
+          </button>
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-foreground text-background shrink-0">
             <Users size={20} />
           </div>
           <div>
@@ -56,11 +63,14 @@ export default function Browse() {
         </div>
 
         {otherUsers.length === 0 ? (
-          <div className="rounded-2xl border border-border bg-muted/30 p-12 text-center">
-            <Users size={40} className="mx-auto mb-4 text-muted-foreground" />
-            <p className="text-lg font-medium">No other users yet</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Be the first to invite someone!
+          <div className="rounded-2xl border border-border bg-muted/30 p-8 md:p-12 text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted mx-auto mb-4">
+              <Users size={28} className="text-muted-foreground" />
+            </div>
+            <p className="text-lg font-semibold">No other users yet</p>
+            <p className="mt-1.5 text-sm text-muted-foreground max-w-xs mx-auto leading-relaxed">
+              You&apos;re the first one here! Share the app with friends to
+              start chatting.
             </p>
           </div>
         ) : (

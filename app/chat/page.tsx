@@ -4,16 +4,59 @@ import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { useUser } from "@clerk/nextjs";
 import { useMutation, useQuery } from "convex/react";
-import { useSearchParams } from "next/navigation";
-import { useState } from "react";
-import { Send } from "lucide-react";
+import { useSearchParams, useRouter } from "next/navigation";
+import { useState, Suspense } from "react";
+import { Send, MessageSquarePlus, ArrowLeft, SmilePlus } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
 
 export default function ChatPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-screen items-center justify-center bg-background">
+          <div className="h-5 w-5 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" />
+        </div>
+      }
+    >
+      <ChatContent />
+    </Suspense>
+  );
+}
+
+function formatMessageTime(timestamp: number): string {
+  const date = new Date(timestamp);
+  const now = new Date();
+
+  const timeStr = date.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  const isToday =
+    date.getDate() === now.getDate() &&
+    date.getMonth() === now.getMonth() &&
+    date.getFullYear() === now.getFullYear();
+
+  if (isToday) return timeStr;
+
+  const isSameYear = date.getFullYear() === now.getFullYear();
+
+  const dateStr = date.toLocaleDateString([], {
+    month: "short",
+    day: "numeric",
+    ...(isSameYear ? {} : { year: "numeric" }),
+  });
+
+  return `${dateStr}, ${timeStr}`;
+}
+
+function ChatContent() {
   const { user } = useUser();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const conversationId = searchParams.get("id") as Id<"conversations"> | null;
   const [input, setInput] = useState("");
+  const [showSidebar, setShowSidebar] = useState(true);
 
   const messages = useQuery(
     api.message.getMessages,
@@ -23,6 +66,11 @@ export default function ChatPage() {
   const currentUser = useQuery(
     api.users.getByClerkId,
     user?.id ? { clerkId: user.id } : "skip",
+  );
+
+  const conversations = useQuery(
+    api.conversations.getByUser,
+    currentUser?._id ? { userId: currentUser._id } : "skip",
   );
 
   const sendMessage = useMutation(api.message.createMessage);
@@ -39,81 +87,152 @@ export default function ChatPage() {
     setInput("");
   };
 
-  if (!conversationId) {
-    return (
-      <div className="flex h-screen bg-background">
-        <Sidebar />
-        <div className="flex flex-1 items-center justify-center">
-          <p className="text-muted-foreground">
-            Select a conversation to start chatting.
-          </p>
-        </div>
-      </div>
-    );
-  }
+  const activeConv = conversations?.find((c) => c._id === conversationId);
 
   return (
     <div className="flex h-screen bg-background">
-      <Sidebar />
-      <div className="flex flex-1 flex-col">
-        {/* Messages display */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-4">
-          {messages === undefined ? (
-            <div className="flex items-center justify-center h-full">
-              <div className="h-5 w-5 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" />
-            </div>
-          ) : messages.length === 0 ? (
-            <div className="flex items-center justify-center h-full text-muted-foreground">
-              No messages yet. Say hello!
-            </div>
-          ) : (
-            [...messages].reverse().map((message) => {
-              const isOwn = message.senderId === currentUser?._id;
-              return (
-                <div
-                  key={message._id}
-                  className={`flex ${isOwn ? "justify-end" : "justify-start"}`}
-                >
-                  <div
-                    className={`max-w-[70%] rounded-2xl px-4 py-2.5 text-sm ${
-                      isOwn
-                        ? "bg-foreground text-background rounded-br-sm"
-                        : "bg-muted rounded-bl-sm"
-                    }`}
-                  >
-                    {message.body}
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
+      <div
+        className={`${
+          showSidebar ? "flex" : "hidden"
+        } md:flex w-full md:w-80 shrink-0 border-r border-border h-screen flex-col`}
+      >
+        <Sidebar onSelectConversation={() => setShowSidebar(false)} />
+      </div>
 
-        {/* Message input */}
-        <div className="border-t border-border p-4">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSend();
-            }}
-            className="flex items-center gap-3"
-          >
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Type a message..."
-              className="flex-1 h-12 rounded-full border border-border bg-muted/50 px-5 text-sm outline-none focus:border-foreground transition-colors"
-            />
+      <div
+        className={`${
+          !showSidebar ? "flex" : "hidden"
+        } md:flex flex-1 flex-col h-screen min-w-0`}
+      >
+        {!conversationId ? (
+          <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
             <button
-              type="submit"
-              disabled={!input.trim()}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-foreground text-background transition-opacity hover:opacity-80 disabled:opacity-30 cursor-pointer"
+              onClick={() => setShowSidebar(true)}
+              className="md:hidden absolute top-4 left-4 flex h-10 w-10 items-center justify-center rounded-full hover:bg-muted transition-colors"
             >
-              <Send size={18} />
+              <ArrowLeft size={20} />
             </button>
-          </form>
-        </div>
+
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-muted mb-5">
+              <MessageSquarePlus size={36} className="text-muted-foreground" />
+            </div>
+            <h2 className="text-xl font-bold tracking-tight">
+              Welcome to LiveChat
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground max-w-xs leading-relaxed">
+              Select a conversation from the sidebar to start messaging, or
+              browse users to begin a new chat.
+            </p>
+            <button
+              onClick={() => router.push("/browse")}
+              className="mt-6 flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background transition-opacity hover:opacity-80 cursor-pointer"
+            >
+              Start a Conversation
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="flex items-center gap-3 border-b border-border px-4 py-3">
+              <button
+                onClick={() => {
+                  setShowSidebar(true);
+                }}
+                className="md:hidden flex h-9 w-9 items-center justify-center rounded-full hover:bg-muted transition-colors shrink-0"
+              >
+                <ArrowLeft size={20} />
+              </button>
+
+              {activeConv?.otherUser?.image ? (
+                <img
+                  src={activeConv.otherUser.image}
+                  alt={activeConv.otherUser.name}
+                  className="h-9 w-9 rounded-full object-cover"
+                />
+              ) : (
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
+                  {activeConv?.otherUser?.name?.charAt(0)?.toUpperCase() ?? "?"}
+                </div>
+              )}
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold truncate">
+                  {activeConv?.otherUser?.name ?? "Chat"}
+                </p>
+              </div>
+            </div>
+
+            {/* ── Messages display ── */}
+            <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4">
+              {messages === undefined ? (
+                <div className="flex items-center justify-center h-full">
+                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" />
+                </div>
+              ) : messages.length === 0 ? (
+                <div className="flex flex-col items-center justify-center h-full text-center px-4">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted mb-4">
+                    <SmilePlus size={28} className="text-muted-foreground" />
+                  </div>
+                  <p className="text-sm font-semibold">No messages yet</p>
+                  <p className="mt-1.5 text-xs text-muted-foreground max-w-[220px] leading-relaxed">
+                    Send the first message to start the conversation with{" "}
+                    <span className="font-medium text-foreground">
+                      {activeConv?.otherUser?.name ?? "this user"}
+                    </span>
+                    .
+                  </p>
+                </div>
+              ) : (
+                [...messages].reverse().map((message) => {
+                  const isOwn = message.senderId === currentUser?._id;
+                  return (
+                    <div
+                      key={message._id}
+                      className={`flex flex-col ${isOwn ? "items-end" : "items-start"}`}
+                    >
+                      <div
+                        className={`max-w-[70%] rounded-2xl px-4 py-2.5 text-sm ${
+                          isOwn
+                            ? "bg-foreground text-background rounded-br-sm"
+                            : "bg-muted rounded-bl-sm"
+                        }`}
+                      >
+                        {message.body}
+                      </div>
+                      <span className="text-[10px] text-muted-foreground mt-1 px-1">
+                        {formatMessageTime(message._creationTime)}
+                      </span>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            {/* ── Message input ── */}
+            <div className="border-t border-border p-3 md:p-4">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSend();
+                }}
+                className="flex items-center gap-3"
+              >
+                <input
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="Type a message..."
+                  className="flex-1 h-12 rounded-full border border-border bg-muted/50 px-5 text-sm outline-none focus:border-foreground transition-colors"
+                />
+                <button
+                  type="submit"
+                  disabled={!input.trim()}
+                  className="flex h-11 w-11 items-center justify-center rounded-full bg-foreground text-background transition-opacity hover:opacity-80 disabled:opacity-30 cursor-pointer"
+                >
+                  <Send size={18} />
+                </button>
+              </form>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
