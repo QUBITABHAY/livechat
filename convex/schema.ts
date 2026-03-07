@@ -27,4 +27,12 @@ export default defineSchema({
     type: v.union(v.literal("text"), v.literal("image")),
     isEdited: v.boolean(),
   }).index("by_conversation", ["conversationId"]),
+
+  typingIndicators: defineTable({
+    conversationId: v.id("conversations"),
+    userId: v.id("users"),
+    typingAt: v.number(),
+  })
+    .index("by_conversation", ["conversationId"])
+    .index("by_user_conversation", ["userId", "conversationId"]),
 });

@@ -5,7 +5,7 @@ import { Id } from "@/convex/_generated/dataModel";
 import { useUser } from "@clerk/nextjs";
 import { useMutation, useQuery } from "convex/react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { useState, Suspense } from "react";
+import { useState, useRef, useEffect, useCallback, Suspense } from "react";
 import { Send, MessageSquarePlus, ArrowLeft, SmilePlus } from "lucide-react";
 import Image from "next/image";
 import Sidebar from "@/components/Sidebar";
@@ -58,6 +58,7 @@ function ChatContent() {
   const conversationId = searchParams.get("id") as Id<"conversations"> | null;
   const [input, setInput] = useState("");
   const [showSidebar, setShowSidebar] = useState(true);
+  const typingTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const messages = useQuery(
     api.message.getMessages,
@@ -75,9 +76,37 @@ function ChatContent() {
   );
 
   const sendMessage = useMutation(api.message.createMessage);
+  const setTyping = useMutation(api.typing.setTyping);
+  const clearTyping = useMutation(api.typing.clearTyping);
+
+  const typingUsers = useQuery(
+    api.typing.getTyping,
+    conversationId && currentUser
+      ? { conversationId, userId: currentUser._id }
+      : "skip",
+  );
+
+  const handleTyping = useCallback(() => {
+    if (!conversationId || !currentUser) return;
+    setTyping({ conversationId, userId: currentUser._id });
+
+    if (typingTimeout.current) clearTimeout(typingTimeout.current);
+    typingTimeout.current = setTimeout(() => {
+      clearTyping({ conversationId, userId: currentUser._id });
+    }, 2000);
+  }, [conversationId, currentUser, setTyping, clearTyping]);
+
+  useEffect(() => {
+    return () => {
+      if (typingTimeout.current) clearTimeout(typingTimeout.current);
+    };
+  }, []);
 
   const handleSend = async () => {
     if (!input.trim() || !conversationId || !currentUser) return;
+
+    if (typingTimeout.current) clearTimeout(typingTimeout.current);
+    clearTyping({ conversationId, userId: currentUser._id });
 
     await sendMessage({
       body: input.trim(),
@@ -216,6 +245,20 @@ function ChatContent() {
                   );
                 })
               )}
+              {/* Typing indicator */}
+              {typingUsers && typingUsers.length > 0 && (
+                <div className="flex items-center gap-2 px-2 pt-1">
+                  <div className="flex items-center gap-1 rounded-2xl bg-muted px-4 py-2.5">
+                    <span className="inline-block h-2 w-2 rounded-full bg-muted-foreground animate-[typing-dot_1.4s_ease-in-out_infinite]" />
+                    <span className="inline-block h-2 w-2 rounded-full bg-muted-foreground animate-[typing-dot_1.4s_ease-in-out_0.2s_infinite]" />
+                    <span className="inline-block h-2 w-2 rounded-full bg-muted-foreground animate-[typing-dot_1.4s_ease-in-out_0.4s_infinite]" />
+                  </div>
+                  <span className="text-xs text-muted-foreground">
+                    {typingUsers.join(", ")}
+                    {typingUsers.length === 1 ? " is" : " are"} typing
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* ── Message input ── */}
@@ -230,7 +273,10 @@ function ChatContent() {
                 <input
                   type="text"
                   value={input}
-                  onChange={(e) => setInput(e.target.value)}
+                  onChange={(e) => {
+                    setInput(e.target.value);
+                    if (e.target.value.trim()) handleTyping();
+                  }}
                   placeholder="Type a message..."
                   className="flex-1 h-12 rounded-full border border-border bg-muted/50 px-5 text-sm outline-none focus:border-foreground transition-colors"
                 />
