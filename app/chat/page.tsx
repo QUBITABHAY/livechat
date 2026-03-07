@@ -20,8 +20,8 @@ export default function ChatPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex h-screen items-center justify-center bg-background">
-          <div className="h-5 w-5 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" />
+        <div className="flex h-screen items-center justify-center bg-slate-50 dark:bg-[#0c0b14]">
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" />
         </div>
       }
     >
@@ -164,11 +164,11 @@ function ChatContent() {
   const activeConv = conversations?.find((c) => c._id === conversationId);
 
   return (
-    <div className="flex h-screen bg-background">
+    <div className="flex h-screen bg-slate-50 dark:bg-[#0c0b14] font-sans text-slate-900 dark:text-slate-100 overflow-hidden">
       <div
         className={`${
           showSidebar ? "flex" : "hidden"
-        } md:flex w-full md:w-80 shrink-0 border-r border-border h-screen flex-col`}
+        } md:flex w-full md:w-80 shrink-0 border-r border-slate-200 dark:border-slate-800 flex-col bg-slate-50 dark:bg-[#0c0b14] shadow-xl z-20`}
       >
         <Sidebar onSelectConversation={() => setShowSidebar(false)} />
       </div>
@@ -176,94 +176,103 @@ function ChatContent() {
       <div
         className={`${
           !showSidebar ? "flex" : "hidden"
-        } md:flex flex-1 flex-col h-screen min-w-0 relative`}
+        } md:flex flex-1 flex-col h-screen min-w-0 relative bg-slate-50 dark:bg-[#0c0b14]`}
       >
         {!conversationId ? (
           <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
             <button
               onClick={() => setShowSidebar(true)}
-              className="md:hidden absolute top-4 left-4 flex h-10 w-10 items-center justify-center rounded-full hover:bg-muted transition-colors"
+              className="md:hidden absolute top-6 left-6 flex h-10 w-10 items-center justify-center rounded-full bg-slate-200/50 dark:bg-slate-800/50 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors"
             >
               <ArrowLeft size={20} />
             </button>
 
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-muted mb-5">
-              <MessageSquarePlus size={36} className="text-muted-foreground" />
+            <div className="flex h-24 w-24 items-center justify-center rounded-full bg-indigo-500/10 mb-6 border border-indigo-500/20">
+              <MessageSquarePlus size={40} className="text-indigo-500" />
             </div>
-            <h2 className="text-xl font-bold tracking-tight">
+            <h2 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
               Welcome to LiveChat
             </h2>
-            <p className="mt-2 text-sm text-muted-foreground max-w-xs leading-relaxed">
+            <p className="mt-3 text-sm text-slate-500 dark:text-slate-400 max-w-sm leading-relaxed">
               Select a conversation from the sidebar to start messaging, or
               browse users to begin a new chat.
             </p>
             <button
               onClick={() => router.push("/browse")}
-              className="mt-6 flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background transition-opacity hover:opacity-80 cursor-pointer"
+              className="mt-8 flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 transition-all hover:scale-105 hover:shadow-indigo-500/40 cursor-pointer"
             >
               Start a Conversation
             </button>
           </div>
         ) : (
           <>
-            <div className="flex items-center gap-3 border-b border-border px-4 py-3">
-              <button
-                onClick={() => {
-                  setShowSidebar(true);
-                }}
-                className="md:hidden flex h-9 w-9 items-center justify-center rounded-full hover:bg-muted transition-colors shrink-0"
-              >
-                <ArrowLeft size={20} />
-              </button>
+            <header className="h-16 md:h-20 shrink-0 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 md:px-8 bg-white/80 dark:bg-[#0c0b14]/80 backdrop-blur-md z-10 sticky top-0">
+              <div className="flex items-center gap-3 md:gap-4 min-w-0">
+                <button
+                  onClick={() => setShowSidebar(true)}
+                  className="md:hidden flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 transition-colors"
+                >
+                  <ArrowLeft size={20} />
+                </button>
 
-              <div className="relative">
-                {activeConv?.otherUser?.image ? (
-                  <Image
-                    src={activeConv.otherUser.image}
-                    alt={activeConv.otherUser.name}
-                    width={36}
-                    height={36}
-                    className="h-9 w-9 rounded-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
-                    {activeConv?.otherUser?.name?.charAt(0)?.toUpperCase() ??
-                      "?"}
-                  </div>
-                )}
-                {activeConv?.otherUser?.isOnline && (
-                  <span className="absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-background" />
-                )}
+                <div className="relative shrink-0">
+                  {activeConv?.otherUser?.image ? (
+                    <Image
+                      src={activeConv.otherUser.image}
+                      alt={activeConv.otherUser.name}
+                      width={44}
+                      height={44}
+                      className="h-10 w-10 md:h-11 md:w-11 rounded-full object-cover border-2 border-white dark:border-[#0c0b14] shadow-sm"
+                    />
+                  ) : (
+                    <div className="flex h-10 w-10 md:h-11 md:w-11 items-center justify-center rounded-full bg-indigo-500/10 text-lg font-bold text-indigo-500 border-2 border-white dark:border-[#0c0b14] shadow-sm">
+                      {activeConv?.otherUser?.name?.charAt(0)?.toUpperCase() ??
+                        "?"}
+                    </div>
+                  )}
+                  {activeConv?.otherUser?.isOnline && (
+                    <span className="absolute bottom-0 right-0 block h-3 w-3 md:h-3.5 md:w-3.5 rounded-full bg-emerald-500 border-2 border-white dark:border-[#0c0b14]" />
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h2 className="font-bold md:text-lg leading-none text-slate-900 dark:text-white truncate">
+                    {activeConv?.otherUser?.name ?? "Chat"}
+                  </h2>
+                  <p className="text-[11px] md:text-xs font-medium mt-1 md:mt-1.5 flex items-center gap-1.5 truncate">
+                    {activeConv?.otherUser?.isOnline ? (
+                      <>
+                        <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
+                        <span className="text-emerald-500">Active Now</span>
+                      </>
+                    ) : (
+                      <span className="text-slate-400">Offline</span>
+                    )}
+                  </p>
+                </div>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold truncate">
-                  {activeConv?.otherUser?.name ?? "Chat"}
-                </p>
-                <p className="text-[11px] text-muted-foreground">
-                  {activeConv?.otherUser?.isOnline ? "Online" : "Offline"}
-                </p>
-              </div>
-            </div>
+            </header>
 
             {/* ── Messages display ── */}
             <div
               ref={scrollRef}
               onScroll={handleScroll}
-              className="relative flex-1 overflow-y-auto p-4 md:p-6 space-y-4"
+              className="relative flex-1 overflow-y-auto p-4 md:p-8 space-y-6 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-indigo-500/20 hover:[&::-webkit-scrollbar-thumb]:bg-indigo-500/40 [&::-webkit-scrollbar-track]:bg-transparent"
             >
               {messages === undefined ? (
                 <div className="flex items-center justify-center h-full">
-                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" />
+                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" />
                 </div>
               ) : messages.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full text-center px-4">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted mb-4">
-                    <SmilePlus size={28} className="text-muted-foreground" />
+                  <div className="flex h-20 w-20 items-center justify-center rounded-full bg-white/50 dark:bg-white/5 border border-white/20 dark:border-white/10 backdrop-blur-sm mb-6 shadow-xl">
+                    <SmilePlus size={32} className="text-indigo-500" />
                   </div>
-                  <p className="text-sm font-semibold">No messages yet</p>
-                  <p className="mt-1.5 text-xs text-muted-foreground max-w-[220px] leading-relaxed">
+                  <p className="text-lg font-semibold text-slate-800 dark:text-slate-200">
+                    Say hello!
+                  </p>
+                  <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 max-w-[260px] leading-relaxed">
                     Send the first message to start the conversation with{" "}
-                    <span className="font-medium text-foreground">
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">
                       {activeConv?.otherUser?.name ?? "this user"}
                     </span>
                     .
@@ -275,79 +284,124 @@ function ChatContent() {
                   return (
                     <div
                       key={message._id}
-                      className={`flex flex-col ${isOwn ? "items-end" : "items-start"}`}
+                      className={`flex gap-3 md:gap-4 max-w-[85%] md:max-w-[75%] ${
+                        isOwn ? "flex-row-reverse ml-auto items-end" : ""
+                      }`}
                     >
+                      {!isOwn && (
+                        <div className="shrink-0 mt-auto mb-5 hidden sm:block">
+                          {activeConv?.otherUser?.image ? (
+                            <Image
+                              src={activeConv.otherUser.image}
+                              alt=""
+                              width={28}
+                              height={28}
+                              className="h-7 w-7 rounded-full object-cover"
+                            />
+                          ) : (
+                            <div className="h-7 w-7 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-[10px] font-bold text-slate-500">
+                              {activeConv?.otherUser?.name?.charAt(0) ?? "?"}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
                       <div
-                        className={`max-w-[70%] rounded-2xl px-4 py-2.5 text-sm ${
-                          isOwn
-                            ? "bg-foreground text-background rounded-br-sm"
-                            : "bg-muted rounded-bl-sm"
-                        }`}
+                        className={`space-y-1 flex flex-col ${isOwn ? "items-end" : "items-start"} min-w-0 w-full`}
                       >
-                        {message.body}
+                        <div
+                          className={`px-4 py-3 text-[14px] md:text-sm leading-relaxed shadow-sm break-words whitespace-pre-wrap ${
+                            isOwn
+                              ? "bg-gradient-to-br from-indigo-500 to-purple-600 text-white rounded-2xl rounded-br-sm shadow-indigo-500/20"
+                              : "bg-white dark:bg-white/5 border border-slate-100 dark:border-white/5 backdrop-blur-md text-slate-800 dark:text-slate-200 rounded-2xl rounded-bl-sm shadow-sm"
+                          }`}
+                        >
+                          {message.body}
+                        </div>
+                        <div
+                          className={`flex items-center gap-1.5 px-1 ${isOwn ? "flex-row-reverse" : ""}`}
+                        >
+                          <span className="text-[10px] text-slate-400 font-medium">
+                            {formatMessageTime(message._creationTime)}
+                          </span>
+                        </div>
                       </div>
-                      <span className="text-[10px] text-muted-foreground mt-1 px-1">
-                        {formatMessageTime(message._creationTime)}
-                      </span>
                     </div>
                   );
                 })
               )}
               {/* Typing indicator */}
               {typingUsers && typingUsers.length > 0 && (
-                <div className="flex items-center gap-2 px-2 pt-1">
-                  <div className="flex items-center gap-1 rounded-2xl bg-muted px-4 py-2.5">
-                    <span className="inline-block h-2 w-2 rounded-full bg-muted-foreground animate-[typing-dot_1.4s_ease-in-out_infinite]" />
-                    <span className="inline-block h-2 w-2 rounded-full bg-muted-foreground animate-[typing-dot_1.4s_ease-in-out_0.2s_infinite]" />
-                    <span className="inline-block h-2 w-2 rounded-full bg-muted-foreground animate-[typing-dot_1.4s_ease-in-out_0.4s_infinite]" />
+                <div className="flex gap-4 items-center max-w-[75%]">
+                  <div className="shrink-0 hidden sm:block">
+                    {activeConv?.otherUser?.image ? (
+                      <Image
+                        src={activeConv.otherUser.image}
+                        alt=""
+                        width={28}
+                        height={28}
+                        className="h-7 w-7 rounded-full object-cover"
+                      />
+                    ) : (
+                      <div className="h-7 w-7 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-[10px] font-bold text-slate-500">
+                        {activeConv?.otherUser?.name?.charAt(0) ?? "?"}
+                      </div>
+                    )}
                   </div>
-                  <span className="text-xs text-muted-foreground">
+                  <div className="bg-white dark:bg-white/5 border border-slate-100 dark:border-white/5 backdrop-blur-md px-4 py-3 rounded-2xl flex gap-1 items-center shadow-sm">
+                    <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
+                    <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
+                    <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" />
+                  </div>
+                  <span className="text-[10px] text-slate-400 ml-1">
                     {typingUsers.join(", ")}
                     {typingUsers.length === 1 ? " is" : " are"} typing
                   </span>
                 </div>
               )}
-              <div ref={bottomRef} />
+              <div ref={bottomRef} className="h-4" />
             </div>
 
             {hasNewMessages && (
               <button
                 onClick={scrollToBottom}
-                className="absolute bottom-24 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-xs font-medium text-background shadow-lg transition-opacity hover:opacity-90 cursor-pointer"
+                className="absolute bottom-24 md:bottom-28 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 rounded-full bg-indigo-500 px-5 py-2.5 text-xs font-bold text-white shadow-xl shadow-indigo-500/30 transition-all hover:scale-105 hover:bg-indigo-600 focus:outline-none"
               >
-                <ChevronDown size={14} />
+                <ChevronDown size={14} className="animate-bounce" />
                 New messages
               </button>
             )}
 
             {/* ── Message input ── */}
-            <div className="border-t border-border p-3 md:p-4">
+            <footer className="h-[81px] p-4 bg-white/80 dark:bg-[#0c0b14]/80 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shrink-0 flex flex-col justify-center">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   handleSend();
                 }}
-                className="flex items-center gap-3"
+                className="mx-auto w-full flex items-center gap-2 md:gap-3 relative max-w-5xl"
               >
-                <input
-                  type="text"
-                  value={input}
-                  onChange={(e) => {
-                    setInput(e.target.value);
-                    if (e.target.value.trim()) handleTyping();
-                  }}
-                  placeholder="Type a message..."
-                  className="flex-1 h-12 rounded-full border border-border bg-muted/50 px-5 text-sm outline-none focus:border-foreground transition-colors"
-                />
+                <div className="flex-1 relative flex items-center">
+                  <input
+                    type="text"
+                    value={input}
+                    onChange={(e) => {
+                      setInput(e.target.value);
+                      if (e.target.value.trim()) handleTyping();
+                    }}
+                    placeholder="Type your message here..."
+                    className="w-full bg-slate-100 dark:bg-white/5 border border-transparent dark:border-white/10 rounded-full py-3 md:py-3.5 pl-5 md:pl-6 pr-10 md:pr-12 text-sm text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-indigo-500/50 focus:border-transparent outline-none transition-all shadow-inner placeholder:text-slate-400"
+                  />
+                </div>
                 <button
                   type="submit"
                   disabled={!input.trim()}
-                  className="flex h-11 w-11 items-center justify-center rounded-full bg-foreground text-background transition-opacity hover:opacity-80 disabled:opacity-30 cursor-pointer"
+                  className="flex h-11 w-11 md:h-12 md:w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/30 transition-all hover:scale-105 hover:shadow-indigo-500/40 disabled:opacity-50 disabled:hover:scale-100 disabled:shadow-none focus:outline-none"
                 >
-                  <Send size={18} />
+                  <Send size={18} className="ml-0.5" />
                 </button>
               </form>
-            </div>
+            </footer>
           </>
         )}
       </div>

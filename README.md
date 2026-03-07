@@ -57,7 +57,3 @@ A modern, real-time chat application built with Next.js, Convex, and Clerk.
 
 4. **Open the App:**
    Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-## Deployment
-
-This app is ready to be deployed on Vercel. Don't forget to push your Convex functions to production using `npx convex deploy` and set your environment variables in your Vercel project settings.
