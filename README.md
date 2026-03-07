@@ -30,14 +30,29 @@ A modern, real-time chat application built with Next.js, Convex, and Clerk.
    ```
 
 2. **Set up Environment Variables:**
-   Create a `.env.local` file in the root directory and add your Clerk and Convex keys:
+   Create a `.env.local` file for development and a `.env.production` for production deployments.
+
+   **For Development (`.env.local`):**
 
    ```env
-   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your_clerk_pub_key
-   CLERK_SECRET_KEY=your_clerk_secret_key
+   # Clerk (Development)
+   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
+   CLERK_SECRET_KEY=sk_test_...
 
-   CONVEX_DEPLOYMENT=your_convex_deployment
-   NEXT_PUBLIC_CONVEX_URL=your_convex_url
+   # Convex (Local Sync)
+   NEXT_PUBLIC_CONVEX_URL=http://127.0.0.1:3210
+   CONVEX_DEPLOYMENT=anonymous:anonymous-livechat
+   ```
+
+   **For Production (`.env.production` or Hosting Provider Settings):**
+
+   ```env
+   # Clerk (Live)
+   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_live_...
+   CLERK_SECRET_KEY=sk_live_...
+
+   # Convex (Production)
+   NEXT_PUBLIC_CONVEX_URL=https://......
    ```
 
 3. **Start the Development Servers:**
