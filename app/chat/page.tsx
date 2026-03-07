@@ -6,7 +6,13 @@ import { useUser } from "@clerk/nextjs";
 import { useMutation, useQuery } from "convex/react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useState, useRef, useEffect, useCallback, Suspense } from "react";
-import { Send, MessageSquarePlus, ArrowLeft, SmilePlus } from "lucide-react";
+import {
+  Send,
+  MessageSquarePlus,
+  ArrowLeft,
+  SmilePlus,
+  ChevronDown,
+} from "lucide-react";
 import Image from "next/image";
 import Sidebar from "@/components/Sidebar";
 
@@ -58,7 +64,12 @@ function ChatContent() {
   const conversationId = searchParams.get("id") as Id<"conversations"> | null;
   const [input, setInput] = useState("");
   const [showSidebar, setShowSidebar] = useState(true);
+  const [isNearBottom, setIsNearBottom] = useState(true);
+  const [hasNewMessages, setHasNewMessages] = useState(false);
   const typingTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const prevMessageCount = useRef(0);
 
   const messages = useQuery(
     api.message.getMessages,
@@ -92,6 +103,32 @@ function ChatContent() {
       markAsRead({ userId: currentUser._id, conversationId });
     }
   }, [conversationId, currentUser, markAsRead, messages]);
+
+  useEffect(() => {
+    if (!messages) return;
+    const count = messages.length;
+    if (count > prevMessageCount.current) {
+      if (prevMessageCount.current === 0 || isNearBottom) {
+        bottomRef.current?.scrollIntoView();
+      } else {
+        setHasNewMessages(true);
+      }
+    }
+    prevMessageCount.current = count;
+  }, [messages, isNearBottom]);
+
+  const handleScroll = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 150;
+    setIsNearBottom(nearBottom);
+    if (nearBottom) setHasNewMessages(false);
+  }, []);
+
+  const scrollToBottom = useCallback(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    setHasNewMessages(false);
+  }, []);
 
   const handleTyping = useCallback(() => {
     if (!conversationId || !currentUser) return;
@@ -139,7 +176,7 @@ function ChatContent() {
       <div
         className={`${
           !showSidebar ? "flex" : "hidden"
-        } md:flex flex-1 flex-col h-screen min-w-0`}
+        } md:flex flex-1 flex-col h-screen min-w-0 relative`}
       >
         {!conversationId ? (
           <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
@@ -209,7 +246,11 @@ function ChatContent() {
             </div>
 
             {/* ── Messages display ── */}
-            <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4">
+            <div
+              ref={scrollRef}
+              onScroll={handleScroll}
+              className="relative flex-1 overflow-y-auto p-4 md:p-6 space-y-4"
+            >
               {messages === undefined ? (
                 <div className="flex items-center justify-center h-full">
                   <div className="h-5 w-5 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" />
@@ -266,7 +307,18 @@ function ChatContent() {
                   </span>
                 </div>
               )}
+              <div ref={bottomRef} />
             </div>
+
+            {hasNewMessages && (
+              <button
+                onClick={scrollToBottom}
+                className="absolute bottom-24 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-xs font-medium text-background shadow-lg transition-opacity hover:opacity-90 cursor-pointer"
+              >
+                <ChevronDown size={14} />
+                New messages
+              </button>
+            )}
 
             {/* ── Message input ── */}
             <div className="border-t border-border p-3 md:p-4">
