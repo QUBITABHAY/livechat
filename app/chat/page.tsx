@@ -143,22 +143,31 @@ function ChatContent() {
                 <ArrowLeft size={20} />
               </button>
 
-              {activeConv?.otherUser?.image ? (
-                <Image
-                  src={activeConv.otherUser.image}
-                  alt={activeConv.otherUser.name}
-                  width={36}
-                  height={36}
-                  className="h-9 w-9 rounded-full object-cover"
-                />
-              ) : (
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
-                  {activeConv?.otherUser?.name?.charAt(0)?.toUpperCase() ?? "?"}
-                </div>
-              )}
+              <div className="relative">
+                {activeConv?.otherUser?.image ? (
+                  <Image
+                    src={activeConv.otherUser.image}
+                    alt={activeConv.otherUser.name}
+                    width={36}
+                    height={36}
+                    className="h-9 w-9 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
+                    {activeConv?.otherUser?.name?.charAt(0)?.toUpperCase() ??
+                      "?"}
+                  </div>
+                )}
+                {activeConv?.otherUser?.isOnline && (
+                  <span className="absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-background" />
+                )}
+              </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold truncate">
                   {activeConv?.otherUser?.name ?? "Chat"}
+                </p>
+                <p className="text-[11px] text-muted-foreground">
+                  {activeConv?.otherUser?.isOnline ? "Online" : "Offline"}
                 </p>
               </div>
             </div>

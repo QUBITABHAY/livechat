@@ -106,19 +106,24 @@ export default function Sidebar({ onSelectConversation }: SidebarProps) {
                     isActive ? "bg-muted" : "hover:bg-muted/50"
                   }`}
                 >
-                  {conv.otherUser?.image ? (
-                    <Image
-                      src={conv.otherUser.image}
-                      alt={conv.otherUser.name}
-                      width={40}
-                      height={40}
-                      className="h-10 w-10 rounded-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
-                      {conv.otherUser?.name?.charAt(0)?.toUpperCase() ?? "?"}
-                    </div>
-                  )}
+                  <div className="relative">
+                    {conv.otherUser?.image ? (
+                      <Image
+                        src={conv.otherUser.image}
+                        alt={conv.otherUser.name}
+                        width={40}
+                        height={40}
+                        className="h-10 w-10 rounded-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
+                        {conv.otherUser?.name?.charAt(0)?.toUpperCase() ?? "?"}
+                      </div>
+                    )}
+                    {conv.otherUser?.isOnline && (
+                      <span className="absolute bottom-0 right-0 block h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-card" />
+                    )}
+                  </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold truncate">
                       {conv.otherUser?.name ?? "Unknown"}

@@ -50,3 +50,29 @@ export const getByClerkId = query({
       .unique();
   },
 });
+
+export const setOnline = mutation({
+  args: { clerkId: v.string() },
+  handler: async (ctx, args) => {
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerk_id", (q) => q.eq("clerkId", args.clerkId))
+      .unique();
+    if (user) {
+      await ctx.db.patch(user._id, { isOnline: true });
+    }
+  },
+});
+
+export const setOffline = mutation({
+  args: { clerkId: v.string() },
+  handler: async (ctx, args) => {
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerk_id", (q) => q.eq("clerkId", args.clerkId))
+      .unique();
+    if (user) {
+      await ctx.db.patch(user._id, { isOnline: false });
+    }
+  },
+});
