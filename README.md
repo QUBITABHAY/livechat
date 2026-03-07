@@ -56,4 +56,4 @@ A modern, real-time chat application built with Next.js, Convex, and Clerk.
    ```
 
 4. **Open the App:**
-   Open [http://localhost:3000](http://localhost:3000) in your browser.
+   Open [https://livechat-five-kappa.vercel.app](https://livechat-five-kappa.vercel.app) in your browser.
