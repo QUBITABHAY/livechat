@@ -35,4 +35,10 @@ export default defineSchema({
   })
     .index("by_conversation", ["conversationId"])
     .index("by_user_conversation", ["userId", "conversationId"]),
+
+  readStatus: defineTable({
+    userId: v.id("users"),
+    conversationId: v.id("conversations"),
+    lastReadAt: v.number(),
+  }).index("by_user_conversation", ["userId", "conversationId"]),
 });

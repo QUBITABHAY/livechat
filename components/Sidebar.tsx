@@ -132,6 +132,11 @@ export default function Sidebar({ onSelectConversation }: SidebarProps) {
                       {conv.lastMessage?.body ?? "No messages yet"}
                     </p>
                   </div>
+                  {conv.unreadCount > 0 && (
+                    <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-500 px-1.5 text-[10px] font-bold text-white">
+                      {conv.unreadCount > 99 ? "99+" : conv.unreadCount}
+                    </span>
+                  )}
                 </button>
               );
             })}

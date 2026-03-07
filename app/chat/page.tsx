@@ -78,6 +78,7 @@ function ChatContent() {
   const sendMessage = useMutation(api.message.createMessage);
   const setTyping = useMutation(api.typing.setTyping);
   const clearTyping = useMutation(api.typing.clearTyping);
+  const markAsRead = useMutation(api.conversations.markAsRead);
 
   const typingUsers = useQuery(
     api.typing.getTyping,
@@ -85,6 +86,12 @@ function ChatContent() {
       ? { conversationId, userId: currentUser._id }
       : "skip",
   );
+
+  useEffect(() => {
+    if (conversationId && currentUser) {
+      markAsRead({ userId: currentUser._id, conversationId });
+    }
+  }, [conversationId, currentUser, markAsRead, messages]);
 
   const handleTyping = useCallback(() => {
     if (!conversationId || !currentUser) return;

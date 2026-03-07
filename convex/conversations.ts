@@ -51,10 +51,29 @@ export const getByUser = query({
           .order("desc")
           .first();
 
+        const readStatus = await ctx.db
+          .query("readStatus")
+          .withIndex("by_user_conversation", (q) =>
+            q.eq("userId", args.userId).eq("conversationId", conv._id),
+          )
+          .unique();
+
+        const lastReadAt = readStatus?.lastReadAt ?? 0;
+
+        const allMessages = await ctx.db
+          .query("messages")
+          .withIndex("by_conversation", (q) => q.eq("conversationId", conv._id))
+          .collect();
+
+        const unreadCount = allMessages.filter(
+          (m) => m._creationTime > lastReadAt && m.senderId !== args.userId,
+        ).length;
+
         return {
           ...conv,
           otherUser,
           lastMessage,
+          unreadCount,
         };
       }),
     );
@@ -62,5 +81,30 @@ export const getByUser = query({
     return withDetails.sort(
       (a, b) => (b.lastMessageAt ?? 0) - (a.lastMessageAt ?? 0),
     );
+  },
+});
+
+export const markAsRead = mutation({
+  args: {
+    userId: v.id("users"),
+    conversationId: v.id("conversations"),
+  },
+  handler: async (ctx, args) => {
+    const existing = await ctx.db
+      .query("readStatus")
+      .withIndex("by_user_conversation", (q) =>
+        q.eq("userId", args.userId).eq("conversationId", args.conversationId),
+      )
+      .unique();
+
+    if (existing) {
+      await ctx.db.patch(existing._id, { lastReadAt: Date.now() });
+    } else {
+      await ctx.db.insert("readStatus", {
+        userId: args.userId,
+        conversationId: args.conversationId,
+        lastReadAt: Date.now(),
+      });
+    }
   },
 });
