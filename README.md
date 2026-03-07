@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LiveChat
+
+A modern, real-time chat application built with Next.js, Convex, and Clerk.
+
+## Features
+
+- **Real-time Messaging**: Instant message delivery and syncing across devices using [Convex](https://convex.dev/).
+- **Authentication**: Secure user sign-up, login, and session management powered by [Clerk](https://clerk.com/).
+- **Live Presence**: Real-time green dot indicators show when other users are currently online and have the app open.
+- **Smart Typing Indicators**: iMessage-style animated bouncing dots appear instantly when someone is typing.
+- **Unread Badges & Read Receipts**: Sidebar badges show unread message counts that automatically clear when a conversation is opened.
+- **Smart Auto-scroll**: Automatically scrolls to the newest messages if you're at the bottom of the chat. If you're reading older messages, a floating "↓ New messages" button appears instead of interrupting your reading.
+- **Responsive Layout**: A fluid, app-like layout that works beautifully on both desktop and mobile devices. Built entirely with [Tailwind CSS v4](https://tailwindcss.com/).
+
+## Tech Stack
+
+- **Framework**: Next.js 16 (App Router)
+- **Database & Real-time Sync**: Convex
+- **Authentication**: Clerk
+- **Styling**: Tailwind CSS v4
+- **Icons**: Lucide React
+- **React**: React 19
 
 ## Getting Started
 
-First, run the development server:
+1. **Clone the repository and install dependencies:**
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+   ```bash
+   npm install
+   ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. **Set up Environment Variables:**
+   Create a `.env.local` file in the root directory and add your Clerk and Convex keys:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+   ```env
+   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your_clerk_pub_key
+   CLERK_SECRET_KEY=your_clerk_secret_key
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   CONVEX_DEPLOYMENT=your_convex_deployment
+   NEXT_PUBLIC_CONVEX_URL=your_convex_url
+   ```
 
-## Learn More
+3. **Start the Development Servers:**
+   You will need two terminal windows.
 
-To learn more about Next.js, take a look at the following resources:
+   Terminal 1 (Start the Next.js frontend):
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   ```bash
+   npm run dev
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   Terminal 2 (Start the Convex backend sync):
 
-## Deploy on Vercel
+   ```bash
+   npx convex dev
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+4. **Open the App:**
+   Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deployment
+
+This app is ready to be deployed on Vercel. Don't forget to push your Convex functions to production using `npx convex deploy` and set your environment variables in your Vercel project settings.
